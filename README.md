@@ -113,3 +113,20 @@ about 45 ms and 445 ms, with an average of about 50 + 150 + 45 ≈ 245 ms. Our m
 (201 ms) and our range (68–444 ms) fit this well. The delay is mainly set by the 300 ms polling
 interval; a shorter interval would reduce it but add more requests to the server. All touches
 appeared far below the required 2 seconds.
+
+
+## Testing
+Run tests/test_api.bat on a Windows laptop connected to CN-Team9805
+(the laptop must be on the allow-list). It runs the six checks from the
+evaluation checklist with curl:
+
+| # | Request | Expected |
+|---|---|---|
+| 1 | GET /api/status | 200 + LED state and touch count |
+| 2 | POST /api/led {"state":"on"} | 200, LED turns on |
+| 3 | POST /api/led {"state":"off"} | 200, LED turns off |
+| 4 | POST /api/led with body "hello" | 400 Bad Request |
+| 5 | GET /nothing-here | 404 Not Found |
+| 6 | GET /api/clients | 200 + list of devices |
+
+All six tests passed on our board.
