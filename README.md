@@ -1,6 +1,6 @@
-# ESP Controller – CSEN B403 Team NN
+# ESP Controller – CSEN B403 Team 9805
 
-ESP32 that runs its own WPA2 Wi-Fi network (`CN-TeamNN`) and a web server on port 80.
+ESP32 that runs its own WPA2 Wi-Fi network (`CN-Team9805`) and a web server on port 80.
 Registered phones open `http://192.168.4.1/`, switch the built-in LED on/off and see a
 live counter of touches on GPIO 4.
 
@@ -21,7 +21,7 @@ README.md        this design document
 3. Edit `src/config.py`: team number, password (8+ characters), allowed MAC addresses.
 4. Upload `main.py`, `config.py` and `index.html` to the root of the board and press reset.
 5. On each phone, turn off the private/random Wi-Fi address for this network, join
-   `CN-TeamNN` and open `http://192.168.4.1/`.
+   `CN-Team9805` and open `http://192.168.4.1/`.
 6. A new device gets the 403 page with its MAC. Add that MAC to `config.py`, or press
    **Allow** next to it in the dashboard's device list (`POST /api/allow`).
 
@@ -83,19 +83,33 @@ Each value is the average of 10 measurements.
 
 **Latency – round-trip time of `GET /api/status` from a phone** (dashboard "Measure 10 times"):
 
-| Position | Average RTT |
-|---|---|
-| 1 m from the ESP32 | __ ms |
-| Far end of the room (~__ m) | __ ms |
+| Position | 10 runs (ms) | Average RTT |
+|---|---|---|
+| About 1 m from the ESP32 | 53, 51, 44, 39, 41, 39, 41, 60, 41, 53 | **46.2 ms** |
+| Far end of the room | 52, 37, 39, 40, 43, 38, 29, 41, 41, 47 | **40.7 ms** |
 
-Comparison: _write 1–2 sentences, e.g. how much slower the far phone was and why (weaker signal,
-lower Wi-Fi rate, retransmissions)._
+Comparison: both positions give a similar round-trip time of about 40–46 ms; the far phone was
+even about 5 ms faster. Inside one room the signal is strong at both spots, so the Wi-Fi rate does
+not drop and distance has almost no effect. The difference is within the normal run-to-run
+variation (29–60 ms), which comes from the phone's Wi-Fi power saving, browser timing and the
+ESP32 handling one request at a time. A larger distance or walls would lower the signal strength
+and the data rate and cause retransmissions, which would raise the latency.
 
-**Touch delay – touch to counter change on a phone** (filmed at __ fps, frames counted):
+**Touch delay – touch to counter change on the dashboard.** We filmed the wire and the dashboard
+together (29.3 fps, so one frame ≈ 34 ms), touched the wire 10 times and counted the frames from
+the finger touching the wire to the number changing.
 
-| Polling interval | Average delay |
-|---|---|
-| 300 ms | __ ms |
+| Touch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Frames | 5 | 5 | 6 | 13 | 2 | 6 | 4 | 6 | 8 | 4 |
+| Delay (ms) | 171 | 171 | 205 | 444 | 68 | 205 | 137 | 205 | 273 | 137 |
 
-Comparison: _the delay should be about the touch sampling (≤100 ms) + up to one polling interval
-(300 ms) + one RTT. Write whether your number matches that._
+**Average touch delay: about 201 ms** (minimum 68 ms, maximum 444 ms; ±34 ms from the frame rate).
+
+Comparison with the polling interval: the delay is made of three parts:
+the touch pin is sampled every 100 ms (0–100 ms wait), the dashboard polls `/api/status` every
+300 ms (0–300 ms wait), and one round trip takes about 45 ms. So the expected delay is between
+about 45 ms and 445 ms, with an average of about 50 + 150 + 45 ≈ 245 ms. Our measured average
+(201 ms) and our range (68–444 ms) fit this well. The delay is mainly set by the 300 ms polling
+interval; a shorter interval would reduce it but add more requests to the server. All touches
+appeared far below the required 2 seconds.
