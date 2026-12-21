@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP Controller</title>
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 16px; background: #f2f4f7; color: #222; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .row { display: flex; gap: 10px; }
+  button { flex: 1; font-size: 18px; padding: 14px; border: 0; border-radius: 10px; color: #fff; }
+  #on { background: #1a9c4a; }  #off { background: #c0392b; }
+  .small { font-size: 14px; padding: 6px 10px; flex: none; background: #2f6fde; }
+  .big { font-size: 40px; font-weight: bold; }
+  .led-on { color: #1a9c4a; }  .led-off { color: #888; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 4px; border-bottom: 1px solid #eee; }
+  #err { color: #c0392b; }
+</style>
+</head>
+<body>
+<h1>ESP Controller</h1>
+
+<div class="card">
+  <h2>LED</h2>
+  <div class="row">
+    <button id="on" onclick="setLed('on')">Power ON</button>
+    <button id="off" onclick="setLed('off')">Power OFF</button>
+  </div>
+  <p>State: <span id="led" class="big led-off">?</span></p>
+</div>
+
+<div class="card">
+  <h2>Touches since boot</h2>
+  <div id="touches" class="big">?</div>
+</div>
+
+<div class="card">
+  <h2>Connected devices</h2>
+  <table><thead><tr><th>MAC</th><th>IP</th><th>Allowed</th></tr></thead>
+  <tbody id="clients"></tbody></table>
+</div>
+
+<div class="card">
+  <h2>Latency (GET /api/status)</h2>
+  <p>Last poll: <span id="rtt">-</span> ms</p>
+  <button class="small" onclick="measure()">Measure 10 times</button>
+  <p id="measure"></p>
+</div>
+<p id="err"></p>
+
+<script>
+const POLL_MS = 300;   // how often the phone asks for the state
+
+async function poll() {
+  try {
+    const t0 = performance.now();
+    const r = await fetch('/api/status', {cache: 'no-store'});
+    const d = await r.json();
+    document.getElementById('rtt').textContent = (performance.now() - t0).toFixed(0);
+    const led = document.getElementById('led');
+    led.textContent = d.led.toUpperCase();
+    led.className = 'big ' + (d.led === 'on' ? 'led-on' : 'led-off');
+    document.getElementById('touches').textContent = d.touches;
+    document.getElementById('err').textContent = '';
+  } catch (e) {
+    document.getElementById('err').textContent = 'Connection problem, retrying...';
+  }
+  setTimeout(poll, POLL_MS);      // next poll only after this one finished
+}
+
+async function setLed(state) {
+  await fetch('/api/led', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                           body: JSON.stringify({state: state})});
+}
+
+async function allow(mac) {
+  await fetch('/api/allow', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                             body: JSON.stringify({mac: mac})});
+  loadClients();
+}
+
+async function loadClients() {
+  try {
+    const r = await fetch('/api/clients', {cache: 'no-store'});
+    const list = await r.json();
+    document.getElementById('clients').innerHTML = list.map(c =>
+      '<tr><td>' + c.mac + '</td><td>' + c.ip + '</td><td>' +
+      (c.allowed ? 'yes' : 'no ' + (c.mac !== 'unknown'
+         ? '<button class="small" onclick="allow(\'' + c.mac + '\')">Allow</button>' : '')) +
+      '</td></tr>').join('');
+  } catch (e) {}
+}
+
+async function measure() {
+  const times = [];
+  for (let i = 0; i < 10; i++) {
+    const t0 = performance.now();
+    await fetch('/api/status', {cache: 'no-store'});
+    times.push(performance.now() - t0);
+  }
+  const avg = times.reduce((a, b) => a + b, 0) / times.length;
+  document.getElementById('measure').textContent =
+    'Runs: ' + times.map(t => t.toFixed(0)).join(', ') + ' ms | average ' + avg.toFixed(1) + ' ms';
+}
+
+poll();
+loadClients();
+setInterval(loadClients, 2000);
+</script>
+</body>
+</html>
