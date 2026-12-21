@@ -4,7 +4,7 @@ ESP32 that runs its own WPA2 Wi-Fi network (`CN-Team9805`) and a web server on p
 Registered phones open `http://192.168.4.1/`, switch the built-in LED on/off and see a
 live counter of touches on GPIO 4.
 
-Team: Member 1 · Member 2 · Member 3
+Team: Menna Goda (22002666) · Habiba Elshafie (13001524) · Maya Mohamed (22002502)
 
 ## Repository layout
 ```
