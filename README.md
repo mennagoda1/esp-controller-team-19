@@ -130,3 +130,13 @@ evaluation checklist with curl:
 | 6 | GET /api/clients | 200 + list of devices |
 
 All six tests passed on our board.
+
+
+## Demo guide
+1. Power the ESP32 (USB). The program starts by itself and the network CN-Team9805 appears after a few seconds. Do not touch the wire for 2 seconds while it calibrates.
+2. The TA's phone joins CN-Team9805 and opens http://192.168.4.1/. It gets the 403 page showing its MAC address.
+3. On a team phone, the TA's phone appears under "Connected devices" with an Allow button. Press Allow.
+4. The TA reloads the page and gets the dashboard.
+5. Power ON / Power OFF on one phone switches the LED, and every phone shows the new state.
+6. Each touch on the wire adds exactly one to the counter on every phone.
+7. The TA's laptop is allowed the same way, then runs the curl commands (see Testing).
