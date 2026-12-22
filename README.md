@@ -1,6 +1,6 @@
-# ESP Controller – CSEN B403 Team 9805
+# ESP Controller – CSEN B403 Team 19
 
-ESP32 that runs its own WPA2 Wi-Fi network (`CN-Team9805`) and a web server on port 80.
+ESP32 that runs its own WPA2 Wi-Fi network (`CN-Team19`) and a web server on port 80.
 Registered phones open `http://192.168.4.1/`, switch the built-in LED on/off and see a
 live counter of touches on GPIO 4.
 
@@ -21,7 +21,7 @@ README.md        this design document
 3. Edit `src/config.py`: team number, password (8+ characters), allowed MAC addresses.
 4. Upload `main.py`, `config.py` and `index.html` to the root of the board and press reset.
 5. On each phone, turn off the private/random Wi-Fi address for this network, join
-   `CN-Team9805` and open `http://192.168.4.1/`.
+   `CN-Team19` and open `http://192.168.4.1/`.
 6. A new device gets the 403 page with its MAC. Add that MAC to `config.py`, or press
    **Allow** next to it in the dashboard's device list (`POST /api/allow`).
 
@@ -116,7 +116,7 @@ appeared far below the required 2 seconds.
 
 
 ## Testing
-Run tests/test_api.bat on a Windows laptop connected to CN-Team9805
+Run tests/test_api.bat on a Windows laptop connected to CN-Team19
 (the laptop must be on the allow-list). It runs the six checks from the
 evaluation checklist with curl:
 
@@ -133,8 +133,8 @@ All six tests passed on our board.
 
 
 ## Demo guide
-1. Power the ESP32 (USB). The program starts by itself and the network CN-Team9805 appears after a few seconds. Do not touch the wire for 2 seconds while it calibrates.
-2. The TA's phone joins CN-Team9805 and opens http://192.168.4.1/. It gets the 403 page showing its MAC address.
+1. Power the ESP32 (USB). The program starts by itself and the network CN-Team19 appears after a few seconds. Do not touch the wire for 2 seconds while it calibrates.
+2. The TA's phone joins CN-Team19 and opens http://192.168.4.1/. It gets the 403 page showing its MAC address.
 3. On a team phone, the TA's phone appears under "Connected devices" with an Allow button. Press Allow.
 4. The TA reloads the page and gets the dashboard.
 5. Power ON / Power OFF on one phone switches the LED, and every phone shows the new state.
