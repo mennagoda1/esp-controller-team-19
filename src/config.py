@@ -1,6 +1,6 @@
 # config.py - team settings. Edit this file before uploading to the board.
 
-TEAM = "9805"                      # <-- your team number, e.g. "07"
+TEAM = "19"                      # <-- your team number, e.g. "07"
 SSID = "CN-Team" + TEAM          # Wi-Fi name required by the project
 PASSWORD = "acceleration-is9.805"       # WPA2 password: at least 8 characters
 
